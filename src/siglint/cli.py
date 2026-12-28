@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
@@ -24,6 +25,19 @@ _LEVEL_TAG = {
     "low": "LOW ",
     "informational": "INFO",
 }
+
+
+def _rules_path(given: Optional[str]) -> str:
+    """The rules to use: what was asked for, else ./rules, else the ones that ship with siglint."""
+    if given:
+        return given
+    if Path("rules").is_dir():
+        return "rules"
+    here = Path(__file__).resolve()
+    installed = here.parent / "builtin_rules"
+    path = installed if installed.is_dir() else here.parents[2] / "rules"  # the second is a source checkout
+    print("no -r given and no ./rules here: using siglint's built-in rules", file=sys.stderr)
+    return str(path)
 
 
 def _duration(seconds: float) -> str:
@@ -58,6 +72,7 @@ def _print_table(findings: List[Finding], logfiles: List[str]) -> None:
 
 
 def _scan(args: argparse.Namespace) -> int:
+    args.rules = _rules_path(args.rules)
     try:
         rules = load_rules(args.rules)
     except (OSError, ValueError) as exc:
@@ -115,7 +130,7 @@ def _scan(args: argparse.Namespace) -> int:
 
 
 def _validate(args: argparse.Namespace) -> int:
-    rules, errors = validate_rules(args.rules)
+    rules, errors = validate_rules(_rules_path(args.rules))
     for path, message in errors:
         print(f"FAIL  {path}: {message}")
     print(f"{len(rules)} rule(s) OK, {len(errors)} error(s).")
@@ -133,7 +148,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan = sub.add_parser("scan", help="scan a log file against rules")
     scan.add_argument("logfile", nargs="+", help="one or more log files")
     scan.add_argument(
-        "-r", "--rules", default="rules", help="rule file or directory (default: rules)"
+        "-r", "--rules", help="rule file or directory (default: ./rules, else the built-in rules)"
     )
     scan.add_argument(
         "-f", "--format", default="auto", choices=["auto", "syslog", "json"]
@@ -151,7 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.set_defaults(func=_scan)
 
     validate = sub.add_parser("validate", help="check rules for errors without scanning")
-    validate.add_argument("rules", nargs="?", default="rules", help="rule file or directory")
+    validate.add_argument("rules", nargs="?", help="rule file or directory (same default)")
     validate.set_defaults(func=_validate)
     return parser
 

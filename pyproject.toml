@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "siglint"
-version = "0.3.0"
+version = "0.4.0"
 description = "Scan logs against Sigma-style detection rules; emit SARIF for GitHub's Security tab."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,8 +30,16 @@ Issues = "https://github.com/a0merr/siglint/issues"
 [project.scripts]
 siglint = "siglint.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# rules/ ships inside the package as siglint/builtin_rules, so `pip install siglint` works on its own
+[tool.setuptools]
+packages = ["siglint", "siglint.builtin_rules"]
+
+[tool.setuptools.package-dir]
+"siglint" = "src/siglint"
+"siglint.builtin_rules" = "rules"
+
+[tool.setuptools.package-data]
+"siglint.builtin_rules" = ["*.yml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

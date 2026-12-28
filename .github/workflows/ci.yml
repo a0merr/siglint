@@ -20,6 +20,12 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
       - run: siglint validate rules
+      - name: A plain install works from an empty folder
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/pip" install -q .
+          cd "$(mktemp -d)"
+          "$RUNNER_TEMP/clean/bin/siglint" scan "$GITHUB_WORKSPACE/examples/auth.log" | grep ssh_brute_force
 
   scan-demo:
     runs-on: ubuntu-latest
