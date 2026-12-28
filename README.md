@@ -1,6 +1,7 @@
 # siglint
 
 [![CI](https://github.com/a0merr/siglint/actions/workflows/ci.yml/badge.svg)](https://github.com/a0merr/siglint/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/siglint)](https://pypi.org/project/siglint/)
 ![Python](https://img.shields.io/badge/python-3.10+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
