@@ -10,7 +10,7 @@ Built by a [Sigma](https://github.com/SigmaHQ/sigma) contributor — same detect
 
 ## Demo (30 seconds)
 
-![siglint demo: a Sigma rule with a filter, `siglint validate`, and a two-file scan that fails CI on high-severity findings](assets/demo.gif)
+![siglint demo: a Sigma rule with a filter, `siglint validate`, and a two-file scan that fails CI on high-severity findings](https://raw.githubusercontent.com/a0merr/siglint/main/assets/demo.gif)
 
 ```console
 $ siglint scan examples/auth.log -r rules
@@ -29,15 +29,18 @@ MED    sudo_auth_failure                   1  line 8
 ## Install
 
 ```bash
-pip install -e .          # from a clone
-# or, once published:  pip install siglint
+pip install siglint
+siglint scan /var/log/auth.log
 ```
+
+It comes with 15 rules, so that works right away. Use `-r` for your own rules, or for a clone of [SigmaHQ](https://github.com/SigmaHQ/sigma).
 
 ## Usage
 
 ```bash
-siglint scan <logfile>... -r <rules-dir> [options]
+siglint scan <logfile>... [-r <rules-dir>] [options]
 
+  -r, --rules PATH                  rule file or folder (default: ./rules, else the built-in rules)
   -f, --format {auto,syslog,json}   input format (default: auto)
   -o, --output {table,sarif,json}   report format (default: table)
   --sarif-file PATH                 also write SARIF to a file
@@ -163,7 +166,7 @@ Three sample logs ship in `examples/`: `auth.log` (syslog), `process_web.log`
 (mixed syslog / web access / JSON), and `windows_events.json` (Windows event
 JSON, as from `Get-WinEvent | ConvertTo-Json`).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to add your own rules.
+See [CONTRIBUTING.md](https://github.com/a0merr/siglint/blob/main/CONTRIBUTING.md) to add your own rules.
 
 ## GitHub Action
 
@@ -180,4 +183,4 @@ pytest -q
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/a0merr/siglint/blob/main/LICENSE).

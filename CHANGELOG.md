@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Works right after `pip install`:** the 15 example rules now ship inside the
+  package. Without `-r`, siglint uses `./rules` if it's there and the built-in
+  rules if not. Before, an installed copy had no rules and stopped with an error.
+
 ## 0.3.0
 
 - **`timeframe`:** threshold rules can require their matches to fall inside a
