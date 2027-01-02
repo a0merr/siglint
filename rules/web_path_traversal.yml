@@ -5,5 +5,5 @@ description: Directory-traversal sequence in a web request, often targeting /etc
 logsource: web
 detection:
   selection:
-    raw|regex: "(\\.\\./){2,}"
+    raw_decoded|regex: "(\\.\\./){2,}"
   condition: selection

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+Measured on 8.8 million events of public logs; the numbers are in the README.
+
+- **URL-encoded web attacks are caught.** Before, `%20UNION%20SELECT` and
+  `..%2f..%2f` got past the two web rules, and access logs nearly always look
+  like that. Rules can use the new field `raw_decoded`, the line with URL
+  escapes undone.
+- **`web_sql_injection`** also matches `UNION ALL SELECT`, always-true tests such
+  as `and 5=5`, and timing or error calls such as `sleep(5)`.
+- **`windows_new_service` is now `medium`**, so installing a browser no longer
+  fails a build that uses `--fail-on high`.
+- **`new_user_created`** matches only the line `useradd` writes, not any text with
+  "new user" in it.
+
 ## 0.5.0
 
 - **GitHub Action:** `uses: a0merr/siglint@v0.5.0` scans logs in a workflow and

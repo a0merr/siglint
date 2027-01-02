@@ -11,6 +11,7 @@ import json
 import re
 from datetime import datetime, timezone
 from typing import Iterator, Optional, Tuple
+from urllib.parse import unquote_plus
 
 # Classic syslog: "Mar 10 13:58:01 host sshd[1234]: message"
 SYSLOG_RE = re.compile(
@@ -36,12 +37,19 @@ _IP_RE = re.compile(r"(?:from|rhost=)\s*(?P<ip>\d{1,3}(?:\.\d{1,3}){3})")
 _USER_RE = re.compile(r"(?:invalid user |user[= ]|for )(?P<user>[\w.$-]+)")
 
 
+def _decoded(line: str) -> str:
+    # shortcut: one round of decoding, add a second if double-encoded attacks (%252e) matter
+    return unquote_plus(line)
+
+
 def _enrich(event: dict) -> dict:
     """Normalize common fields and pull src_ip / user out of the message.
 
+    `raw_decoded` is the line with URL escapes undone, as web attacks arrive encoded.
     Also maps Windows event JSON (e.g. `Get-WinEvent | ConvertTo-Json` or an
     evtx export) onto the common keys `message`, `event_id`, and `provider`.
     """
+    event["raw_decoded"] = _decoded(str(event.get("raw", "")))
     # Windows event JSON uses PascalCase keys.
     if "message" not in event and "Message" in event:
         event["message"] = event["Message"]
@@ -151,7 +159,7 @@ def parse_line(line: str, fmt: str = "auto") -> Optional[dict]:
             return _enrich(event)
 
     # Fallback: expose the whole line as the message.
-    return {"raw": line, "message": line}
+    return {"raw": line, "raw_decoded": _decoded(line), "message": line}
 
 
 def parse_file(path: str, fmt: str = "auto") -> Iterator[dict]:
