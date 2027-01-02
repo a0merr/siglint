@@ -42,6 +42,7 @@ jobs:
         uses: ./
         with:
           logs: examples/auth.log
+          upload: false
       - name: Upload SARIF artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -54,7 +55,6 @@ jobs:
         with:
           logs: examples/*.log
           fail-on: high
-          upload: false
       - name: It failed on the findings, and still wrote the report
         run: test "$OUTCOME" = failure && grep -q ssh_brute_force "$SARIF"
         env:
