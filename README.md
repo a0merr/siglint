@@ -171,9 +171,44 @@ See [CONTRIBUTING.md](https://github.com/a0merr/siglint/blob/main/CONTRIBUTING.m
 
 ## GitHub Action
 
-The CI workflow runs siglint on the sample log and uploads the SARIF with
-`github/codeql-action/upload-sarif`, so detections land in the repo's Security
-tab. Point it at your own logs the same way.
+Scan logs in a workflow and get the findings in the repo's **Security** tab. Save
+this as `.github/workflows/siglint.yml` and change the two log paths:
+
+```yaml
+name: siglint
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write # to report in the Security tab
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: a0merr/siglint@v0.5.0
+        with:
+          logs: |
+            logs/auth.log
+            logs/nginx/*.log
+          fail-on: high
+```
+
+The logs can be files in the repo or come from an earlier step, such as
+`docker logs app > app.log`.
+
+| Input | Default | What it does |
+|---|---|---|
+| `logs` | required | log files, one per line; wildcards work |
+| `rules` | `./rules`, else the built-in rules | your own rule file or folder |
+| `fail-on` | `none` | fail the job at this level or above: `low`, `medium`, `high`, `critical` |
+| `upload` | `true` | `false` skips the Security tab |
+
+The `sarif` output is the path of the report, for a later step to use.
+
+- **Private repos** need GitHub Code Security for the Security tab. Without it, set `upload: false`.
+- **Each finding quotes the log line it matched**, so keep logs that hold secrets out of it.
 
 ## Develop
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- **GitHub Action:** `uses: a0merr/siglint@v0.5.0` scans logs in a workflow and
+  sends the findings to the Security tab. `fail-on` stops the job at a level you
+  pick, and the findings are still uploaded when it does.
+
 ## 0.4.0
 
 - **Works right after `pip install`:** the 15 example rules now ship inside the
