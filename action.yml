@@ -1,0 +1,61 @@
+name: siglint log scan
+description: Scan logs with Sigma-style detection rules and report what they find in the Security tab.
+author: Andrew Merritt
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  logs:
+    description: Log files to scan, one per line. Wildcards work.
+    required: true
+  rules:
+    description: Rule file or folder. Without it, siglint uses ./rules if that folder exists, else its built-in rules.
+  fail-on:
+    description: Fail the job on a finding at this level or above (none, low, medium, high, critical).
+    default: none
+  upload:
+    description: Send the findings to the Security tab. Needs the security-events write permission.
+    default: "true"
+
+outputs:
+  sarif:
+    description: Path of the SARIF report.
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+        update-environment: false # the job keeps its own Python
+
+    - id: scan
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        PYTHONSAFEPATH: "1" # never import a module from the repository being scanned
+        LOGS: ${{ inputs.logs }}
+        RULES: ${{ inputs.rules }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        work="$(mktemp -d "$RUNNER_TEMP/siglint.XXXXXX")"
+        "$PYTHON" -m pip install -q --disable-pip-version-check --target "$work/lib" "$GITHUB_ACTION_PATH"
+
+        args=(--sarif-file "$work/siglint.sarif" --fail-on "$FAIL_ON")
+        if [ -n "$RULES" ]; then args+=(--rules "$RULES"); fi
+        IFS=$'\n'
+        logs=($LOGS) # unquoted on purpose: one file per line, wildcards expand
+
+        code=0
+        PYTHONPATH="$work/lib" "$PYTHON" -m siglint.cli scan "${args[@]}" -- "${logs[@]}" || code=$?
+        if [ -f "$work/siglint.sarif" ]; then echo "sarif=$work/siglint.sarif" >> "$GITHUB_OUTPUT"; fi
+        exit "$code"
+
+    # always(): a scan that fails the job is the one whose findings matter most
+    - if: ${{ always() && inputs.upload == 'true' && steps.scan.outputs.sarif != '' }}
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif }}
