@@ -40,7 +40,8 @@ Each event is a flat dict. The parser always provides `raw` (the whole line)
 and, where it can, `message`, `src_ip`, `user`. JSON logs expose their own keys
 directly. Windows event JSON is normalized to `event_id`, `provider`, `message`.
 
-Match on `raw` when you're not sure a field exists — it's always present.
+Match on `raw` when you're not sure a field exists — it's always present. For web
+attacks use `raw_decoded`, the same line with URL escapes undone.
 
 ### Searches, conditions, modifiers
 

@@ -1,6 +1,6 @@
 title: Windows Service Installed (7045)
 id: windows_new_service
-level: high
+level: medium
 description: A new Windows service was installed (Event ID 7045), often used for persistence or lateral movement.
 logsource: windows-system
 detection:
